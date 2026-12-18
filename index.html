@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اليوم الأول</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F4E5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="اليوم الأول">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="claude:search" content="تطبيق موبايل بسيط لتتبع العادات اليومية مثل الصلاة. تسجل كل يوم تمت العادة أو لا، ولو لا تكتب السبب الأساسي والفرعي، وتشوف أكتر الأسباب اللي بتكررها. الشكل هادئ ومناسب للموبايل بالعربي." >
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E8EDEE; --card:#F6F9F9; --ink:#15262D; --muted:#5C6F77; --line:#C9D5D8;
+  --ok:#2A7456; --ok-soft:#D3EADF; --no:#A4402F; --no-soft:#F3DCD6; --accent:#1F4E5F;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1B20; --card:#172830; --ink:#E4EEF0; --muted:#8DA2A9; --line:#2B3F46;
+    --ok:#6CC59B; --ok-soft:#1D3B2F; --no:#E0877A; --no-soft:#3C2420; --accent:#8CC4D6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1B20; --card:#172830; --ink:#E4EEF0; --muted:#8DA2A9; --line:#2B3F46;
+  --ok:#6CC59B; --ok-soft:#1D3B2F; --no:#E0877A; --no-soft:#3C2420; --accent:#8CC4D6;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;font-size:17px;line-height:1.5}
+#app{max-width:520px;margin:0 auto;padding:20px 18px 40px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:30px;font-weight:800;margin:4px 0 0;line-height:1.2}
+h2{font-size:20px;font-weight:700;margin:28px 0 10px}
+.date{color:var(--muted);margin:0;font-size:15px}
+.sum{color:var(--muted);margin:14px 0 6px;font-size:15px}
+.row{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.name{flex:1;text-align:start;display:flex;flex-direction:column;min-width:0}
+.name span{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name small{color:var(--muted);font-size:14px}
+.btns{display:flex;gap:8px}
+.b{width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);font-size:24px;font-weight:700;color:var(--muted);transition:background .15s,color .15s}
+.b.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.b.no.on{background:var(--no);border-color:var(--no);color:#fff}
+.add{margin-top:20px;width:100%;padding:14px;border-radius:14px;border:1.5px dashed var(--accent);color:var(--accent);font-weight:700;font-size:17px}
+.back{color:var(--accent);font-weight:700;font-size:16px;padding:6px 0}
+.stats{display:flex;gap:10px;margin:16px 0 4px}
+.stat{flex:1;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.stat b{display:block;font-size:24px;font-weight:800}
+.stat span{color:var(--muted);font-size:13px}
+.day{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:start}
+.mark{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:18px}
+.mark.ok{background:var(--ok-soft);color:var(--ok)}
+.mark.no{background:var(--no-soft);color:var(--no)}
+.mark.none{border:1.5px dashed var(--line);color:var(--muted)}
+.day-body{flex:1;min-width:0}
+.day-body b{font-weight:700}
+.day-body p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.bar{margin:10px 0}
+.bar-top{display:flex;justify-content:space-between;font-size:15px}
+.bar-track{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar-fill{height:100%;background:var(--no);border-radius:4px}
+.danger{margin-top:30px;color:var(--no);font-weight:700;font-size:15px;padding:10px}
+.empty{color:var(--muted);font-size:15px;padding:6px 0}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#sheet[hidden]{display:none}
+.panel{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto}
+.panel h3{margin:0 0 4px;font-size:22px;font-weight:800}
+.panel .hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.actions{display:flex;gap:10px;margin-top:16px}
+.actions button{flex:1;padding:14px;border-radius:14px;font-weight:700;font-size:17px}
+.primary{background:var(--accent);color:var(--paper)}
+.primary:disabled{opacity:.4}
+.ghost{border:1.5px solid var(--line)}
+.err{color:var(--no);font-size:14px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheet" hidden onclick="if(event.target===this)closeSheet()">
+  <div class="panel" id="panel"></div>
+</div>
+<script>
+const KEY = 'yawm-awwal-v1';
+const MAIN = ['نوم', 'نسيان', 'مشغول', 'كسل', 'ظرف طارئ', 'أخرى'];
+const SUBS = ['سهرت', 'صحيت متأخر', 'الموبايل شغلني', 'مفيش تذكير', 'تعبان', 'زحمة يوم', 'مكنتش في مكان مناسب'];
+
+let S = { habits: [], logs: {} };
+try {
+  const raw = JSON.parse(localStorage.getItem(KEY));
+  if (raw && Array.isArray(raw.habits)) S = raw;
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+let view = { name: 'home' };
+let ctx = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const TODAY = () => keyOf(new Date());
+const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return keyOf(new Date(y, m - 1, d + n)); };
+const labelOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'short' }); };
+const rec = (hid, k) => (S.logs[hid] || {})[k];
+function setRec(hid, k, r) {
+  S.logs[hid] = S.logs[hid] || {};
+  if (r) S.logs[hid][k] = r; else delete S.logs[hid][k];
+  save();
+}
+function streak(hid) {
+  let k = TODAY();
+  if (!rec(hid, k)?.done) k = addDays(k, -1);
+  let n = 0;
+  while (rec(hid, k)?.done) { n++; k = addDays(k, -1); }
+  return n;
+}
+
+function render() {
+  $('#app').innerHTML = view.name === 'home' ? renderHome() : renderDetail();
+}
+
+function renderHome() {
+  const t = TODAY();
+  const doneToday = S.habits.filter(h => rec(h.id, t)?.done).length;
+  let html = `<p class="date">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+    <h1>اليوم الأول</h1>
+    <p class="sum">${S.habits.length ? `خلصت ${doneToday} من ${S.habits.length} النهارده` : 'ابدأ بإضافة عادة واحدة'}</p>`;
+  S.habits.forEach(h => {
+    const r = rec(h.id, t);
+    const st = streak(h.id);
+    html += `<div class="row">
+      <button class="name" onclick="openDetail('${h.id}')">
+        <span>${esc(h.name)}</span>
+        <small>${st ? '🔥 ' + st + ' يوم متتالي' : 'لسه مفيش سلسلة'}</small>
+      </button>
+      <div class="btns">
+        <button class="b ok ${r?.done ? 'on' : ''}" onclick="mark('${h.id}', true)" aria-label="تمت">✓</button>
+        <button class="b no ${r && !r.done ? 'on' : ''}" onclick="mark('${h.id}', false)" aria-label="ما تمتش">✗</button>
+      </div>
+    </div>`;
+  });
+  html += `<button class="add" onclick="openAdd()">+ عادة جديدة</button>`;
+  return html;
+}
+
+function mark(hid, done) {
+  const t = TODAY();
+  if (done) {
+    setRec(hid, t, { done: true, main: '', subs: [], note: '' });
+    render();
+  } else {
+    openReason(hid, t);
+  }
+}
+
+function renderDetail() {
+  const h = S.habits.find(x => x.id === view.hid);
+  if (!h) { view = { name: 'home' }; return renderHome(); }
+  const t = TODAY();
+  const start = h.createdAt || Object.keys(S.logs[h.id] || {}).sort()[0] || t;
+  const days = [];
+  for (let k = t; k >= start; k = addDays(k, -1)) days.push(k);
+  const win = Math.min(30, days.length);
+  let done30 = 0;
+  for (let i = 0; i < win; i++) if (rec(h.id, addDays(t, -i))?.done) done30++;
+
+  const counts = {};
+  Object.values(S.logs[h.id] || {}).forEach(r => {
+    if (r.done) return;
+    if (r.main) counts[r.main] = (counts[r.main] || 0) + 1;
+    (r.subs || []).forEach(s => counts[s] = (counts[s] || 0) + 1);
+  });
+  const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const max = ranked[0]?.[1] || 1;
+
+  let html = `<button class="back" onclick="goHome()">→ رجوع</button>
+    <h1>${esc(h.name)}</h1>
+    <div class="stats">
+      <div class="stat"><b>${streak(h.id)}</b><span>أيام متتالية</span></div>
+      <div class="stat"><b>${Math.round(done30 / win * 100)}%</b><span>آخر ${win} يوم</span></div>
+    </div>
+    <h2>من أول يوم في العادة</h2>`;
+  days.forEach(k => {
+    const r = rec(h.id, k);
+    const mk = r ? (r.done ? `<span class="mark ok">✓</span>` : `<span class="mark no">✗</span>`) : `<span class="mark none">–</span>`;
+    let detail = '<p>ما اتسجلش</p>';
+    if (r && r.done) detail = '<p>تمت</p>';
+    if (r && !r.done) detail = `<p>${esc([r.main, ...(r.subs || [])].filter(Boolean).join(' · ') || 'من غير سبب')}</p>` + (r.note ? `<p>${esc(r.note)}</p>` : '');
+    html += `<button class="day" onclick="openDay('${h.id}','${k}')">${mk}
+      <div class="day-body"><b>${labelOf(k)}</b>${detail}</div></button>`;
+  });
+
+  html += `<h2>أكتر الأسباب</h2>`;
+  if (!ranked.length) html += `<p class="empty">لما تسجل أسباب ظهور هنا، وتعرف أكتر حاجة بتعطلك.</p>`;
+  ranked.forEach(([name, n]) => {
+    html += `<div class="bar"><div class="bar-top"><span>${esc(name)}</span><span>${n}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n / max * 100)}%"></div></div></div>`;
+  });
+
+  html += `<button class="danger" onclick="delHabit('${h.id}')">حذف العادة</button>`;
+  return html;
+}
+
+function openDetail(hid) { view = { name: 'detail', hid }; render(); window.scrollTo(0, 0); }
+function goHome() { view = { name: 'home' }; render(); }
+
+function openReason(hid, k) {
+  const r = rec(hid, k) || {};
+  ctx = { mode: 'reason', hid, k, main: r.done === false ? (r.main || '') : '', subs: r.done === false ? [...(r.subs || [])] : [], note: r.done === false ? (r.note || '') : '' };
+  showSheet();
+}
+
+function openDay(hid, k) {
+  ctx = { mode: 'view', hid, k };
+  showSheet();
+}
+function editDay() {
+  openReason(ctx.hid, ctx.k);
+}
+
+function openAdd() {
+  ctx = { mode: 'add' };
+  showSheet();
+}
+
+function showSheet() {
+  $('#sheet').hidden = false;
+  renderSheet();
+}
+function closeSheet() { $('#sheet').hidden = true; ctx = null; }
+
+function renderSheet() {
+  if (!ctx) return;
+  if (ctx.mode === 'view') {
+    const h = S.habits.find(x => x.id === ctx.hid);
+    const r = rec(ctx.hid, ctx.k);
+    let body;
+    if (!r) {
+      body = '<p class="hint">ما اتسجلش أي حاجة في اليوم ده</p>';
+    } else if (r.done) {
+      body = '<p class="hint">✓ تمت العادة</p>' + (r.note ? `<p>${esc(r.note).replace(/\n/g, '<br>')}</p>` : '');
+    } else {
+      body = `<p class="hint">✗ ما تمتش</p>
+        <p><b>السبب الأساسي:</b> ${esc(r.main)}</p>
+        ${r.subs && r.subs.length ? `<p><b>أسباب فرعية:</b> ${esc(r.subs.join('، '))}</p>` : ''}
+        ${r.note ? `<p><b>التفاصيل:</b><br>${esc(r.note).replace(/\n/g, '<br>')}</p>` : ''}`;
+    }
+    $('#panel').innerHTML = `<h3>${esc(h ? h.name : '')}</h3>
+      <p class="hint">${labelOf(ctx.k)}</p>
+      ${body}
+      <div class="actions"><button class="ghost" onclick="closeSheet()">إغلاق</button><button class="primary" onclick="editDay()">تعديل</button></div>`;
+    return;
+  }
+  if (ctx.mode === 'add') {
+    $('#panel').innerHTML = `<h3>عادة جديدة</h3>
+      <p class="hint">اكتب العادة زي ما تحب، مثلاً: صلاة الفجر، قراءة ١٠ صفحات</p>
+      <input type="text" id="newName" placeholder="اسم العادة" maxlength="40">
+      <div class="actions"><button class="ghost" onclick="closeSheet()">إلغاء</button><button class="primary" onclick="saveHabit()">حفظ</button></div>`;
+    setTimeout(() => $('#newName')?.focus(), 50);
+    return;
+  }
+  const h = S.habits.find(x => x.id === ctx.hid);
+  const isToday = ctx.k === TODAY();
+  $('#panel').innerHTML = `<h3>${esc(h ? h.name : '')}</h3>
+    <p class="hint">${isToday ? 'ليه ما تمتش النهارده؟' : labelOf(ctx.k) + ': ليه ما تمتش؟'}</p>
+    <div class="chips">${MAIN.map((m, i) => `<button class="chip ${ctx.main === m ? 'on' : ''}" onclick="pickMain(${i})">${m}</button>`).join('')}</div>
+    <p class="hint">أسباب فرعية (اختياري)</p>
+    <div class="chips">${SUBS.map((s, i) => `<button class="chip ${ctx.subs.includes(s) ? 'on' : ''}" onclick="toggleSub(${i})">${s}</button>`).join('')}</div>
+    <input type="text" id="customSub" placeholder="سبب تاني..." maxlength="40" style="margin-bottom:10px">
+    <textarea id="note" placeholder="احكي تفاصيل اليوم...">${esc(ctx.note)}</textarea>
+    <p class="err" id="err" ${ctx.main ? 'hidden' : ''}>اختار السبب الأساسي عشان تحفظ</p>
+    <div class="actions"><button class="ghost" onclick="closeSheet()">إلغاء</button><button class="primary" id="saveBtn" onclick="saveReason()" ${ctx.main ? '' : 'disabled'}>حفظ</button></div>`;
+  $('#customSub').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCustomSub(); } });
+  $('#customSub').addEventListener('change', addCustomSub);
+  $('#note').addEventListener('input', e => { ctx.note = e.target.value; });
+}
+
+function pickMain(i) { ctx.main = MAIN[i]; ctx.note = $('#note')?.value ?? ctx.note; renderSheet(); }
+function toggleSub(i) {
+  const s = SUBS[i];
+  ctx.subs = ctx.subs.includes(s) ? ctx.subs.filter(x => x !== s) : [...ctx.subs, s];
+  ctx.note = $('#note')?.value ?? ctx.note;
+  renderSheet();
+}
+function addCustomSub() {
+  const v = ($('#customSub')?.value || '').trim();
+  if (!v || !ctx) return;
+  if (!ctx.subs.includes(v)) ctx.subs.push(v);
+  ctx.note = $('#note')?.value ?? ctx.note;
+  renderSheet();
+}
+
+function saveReason() {
+  if (!ctx || !ctx.main) return;
+  const note = ($('#note')?.value || '').trim();
+  setRec(ctx.hid, ctx.k, { done: false, main: ctx.main, subs: ctx.subs, note });
+  const hid = ctx.hid;
+  closeSheet();
+  if (view.name === 'detail' && view.hid === hid) render(); else render();
+}
+
+function saveHabit() {
+  const v = ($('#newName')?.value || '').trim();
+  if (!v) { $('#newName').focus(); return; }
+  S.habits.push({ id: 'h' + Date.now().toString(36), name: v, createdAt: TODAY() });
+  save();
+  closeSheet();
+  render();
+}
+
+function delHabit(hid) {
+  const h = S.habits.find(x => x.id === hid);
+  if (!h || !confirm(`تحذف "${h.name}" وكل سجلها؟`)) return;
+  S.habits = S.habits.filter(x => x.id !== hid);
+  delete S.logs[hid];
+  save();
+  view = { name: 'home' };
+  render();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+render();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}</script>
+</body>
+</html>

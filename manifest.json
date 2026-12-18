@@ -1,0 +1,14 @@
+{
+  "name": "اليوم الأول",
+  "short_name": "اليوم الأول",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#E8EDEE",
+  "theme_color": "#1F4E5F",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
